@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindGrid — Tic Tac Toe</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--bg:#090b18;--panel:rgba(20,24,48,.78);--line:rgba(168,181,255,.16);--text:#f3f5ff;--muted:#9da6c8;--cyan:#71f3e3;--pink:#ff82bd;--violet:#a995ff;--gold:#ffd98a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 15% 15%,#1b2852 0,transparent 35%),radial-gradient(ellipse at 85% 30%,#38204b 0,transparent 33%),radial-gradient(ellipse at 50% 90%,#102e39 0,transparent 38%),#090b18}
+body:after{content:"";position:fixed;inset:0;z-index:-1;opacity:.16;background-image:linear-gradient(rgba(155,174,255,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(155,174,255,.13) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 90%)}
+a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}
+nav{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:700;letter-spacing:-.7px}.brand-icon{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#101528;font-weight:700;box-shadow:0 0 24px #71f3e344}
+.nav-right{display:flex;align-items:center;gap:25px;color:var(--muted);font-size:13px}.nav-right a:hover{color:var(--cyan)}.pill{border:1px solid var(--line);border-radius:30px;padding:9px 14px;color:var(--cyan);font-family:'DM Mono';font-size:11px}
+.hero{text-align:center;padding:85px 0 55px;position:relative}.eyebrow{display:inline-flex;gap:9px;align-items:center;border:1px solid var(--line);border-radius:30px;padding:8px 13px;color:var(--cyan);font:11px 'DM Mono';letter-spacing:1.5px;text-transform:uppercase;background:#121a30aa}.dot{width:7px;height:7px;background:var(--cyan);border-radius:50%;box-shadow:0 0 12px var(--cyan)}
+h1{font-size:clamp(48px,8vw,88px);line-height:.98;letter-spacing:-5px;margin:25px 0 20px;font-weight:700}.gradient{background:linear-gradient(100deg,#fff 5%,var(--cyan) 40%,#b7a2ff 72%,var(--pink));background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero p{max-width:570px;margin:0 auto;color:var(--muted);font-size:16px;line-height:1.8}.hero-actions{margin-top:30px;display:flex;justify-content:center;gap:12px}.btn{border:0;border-radius:12px;padding:13px 20px;font:600 13px 'Space Grotesk';cursor:pointer;transition:.2s}.btn-primary{background:linear-gradient(100deg,var(--cyan),#9bdcff);color:#0a1722;box-shadow:0 8px 30px #71f3e32b}.btn-primary:hover{transform:translateY(-3px);box-shadow:0 12px 35px #71f3e355}.btn-ghost{background:#ffffff09;color:var(--text);border:1px solid var(--line)}.btn-ghost:hover{border-color:#a995ff88;transform:translateY(-2px)}
+.game-section{padding:30px 0 100px}.section-heading{text-align:center;margin-bottom:28px}.section-heading .kicker{color:var(--pink);font:11px 'DM Mono';letter-spacing:2px;text-transform:uppercase}.section-heading h2{font-size:32px;letter-spacing:-1.5px;margin:9px 0}.section-heading p{color:var(--muted);font-size:14px;margin:0}
+.game-layout{display:grid;grid-template-columns:1fr 300px;gap:20px;max-width:900px;margin:auto;align-items:stretch}
+.game-card,.side-card,.feature-card{background:linear-gradient(145deg,rgba(28,34,66,.88),rgba(15,19,39,.88));border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 70px #0005;backdrop-filter:blur(16px)}
+.game-card{padding:25px}.game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.game-label{font:11px 'DM Mono';letter-spacing:1.4px;color:var(--muted);text-transform:uppercase}.round-tag{font:10px 'DM Mono';color:var(--gold);border:1px solid #ffd98a44;border-radius:20px;padding:7px 10px}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.player{padding:13px 15px;border-radius:13px;border:1px solid var(--line);background:#ffffff05;display:flex;align-items:center;gap:11px;transition:.25s}.player.active.x{border-color:#71f3e388;background:#71f3e30d;box-shadow:inset 0 0 20px #71f3e30b}.player.active.o{border-color:#ff82bd88;background:#ff82bd0d;box-shadow:inset 0 0 20px #ff82bd0b}.symbol{font-size:22px;font-weight:700}.symbol.x{color:var(--cyan)}.symbol.o{color:var(--pink)}.player-name{font-size:12px;font-weight:600}.player-turn{font:9px 'DM Mono';color:var(--muted);margin-top:3px}.board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:440px;margin:0 auto}.cell{aspect-ratio:1;border:1px solid rgba(168,181,255,.17);border-radius:16px;background:linear-gradient(145deg,#202747aa,#11172eaa);color:var(--text);font:700 clamp(36px,6vw,60px) 'Space Grotesk';cursor:pointer;transition:transform .18s,border-color .18s,background .18s;position:relative;overflow:hidden}.cell:hover:enabled{transform:translateY(-3px);border-color:#71f3e388;background:#263254}.cell:disabled{cursor:default}.board,.cell{pointer-events:auto;touch-action:manipulation}.cell.x{color:var(--cyan);text-shadow:0 0 24px #71f3e366}.cell.o{color:var(--pink);text-shadow:0 0 24px #ff82bd66}.cell.win{background:#71f3e31c;border-color:var(--cyan);animation:winPulse 1s infinite alternate}.cell.pop{animation:pop .25s ease-out}
+@keyframes pop{0%{transform:scale(.65);opacity:.3}100%{transform:scale(1);opacity:1}}@keyframes winPulse{to{box-shadow:0 0 25px #71f3e322,inset 0 0 20px #71f3e311}}
+.status{margin:20px auto 0;text-align:center;color:var(--muted);font-size:13px;min-height:20px}.status strong{color:var(--cyan)}.game-controls{display:flex;justify-content:center;gap:10px;margin-top:18px}.game-controls .btn{padding:11px 16px}
+.side-column{display:flex;flex-direction:column;gap:15px}.side-card{padding:20px}.side-title{font:11px 'DM Mono';letter-spacing:1.3px;color:var(--muted);text-transform:uppercase;margin-bottom:16px}.score-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #ffffff0c;font-size:13px}.score-row:last-child{border:0;padding-bottom:0}.score-value{font:500 20px 'DM Mono';color:var(--text)}.score-name{display:flex;align-items:center;gap:9px}.mini-dot{width:8px;height:8px;border-radius:50%}.mini-dot.cyan{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}.mini-dot.pink{background:var(--pink);box-shadow:0 0 10px var(--pink)}.mini-dot.gold{background:var(--gold)}
+.tip{color:var(--muted);font-size:12px;line-height:1.7}.tip strong{color:#e7eaff}.reset-link{background:none;border:0;color:#ff9abf;font:11px 'DM Mono';cursor:pointer;padding:0;margin-top:13px}.reset-link:hover{text-decoration:underline}
+.features{padding:20px 0 105px}.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:30px}.feature-card{padding:23px;min-height:165px;transition:.25s}.feature-card:hover{transform:translateY(-5px);border-color:#a995ff66}.feature-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#a995ff19;color:var(--violet);font-size:18px;margin-bottom:17px}.feature-card h3{font-size:15px;margin:0 0 8px}.feature-card p{font-size:12px;line-height:1.7;color:var(--muted);margin:0}
+.how{padding:0 0 100px}.how-box{max-width:900px;margin:auto;border:1px solid var(--line);border-radius:22px;padding:28px;background:linear-gradient(120deg,#1a2544aa,#241a3baa);display:grid;grid-template-columns:1fr 1fr;gap:30px}.how-box h3{font-size:22px;margin:0 0 10px}.how-box p{font-size:13px;color:var(--muted);line-height:1.8;margin:0}.steps{display:grid;gap:12px}.step{display:flex;gap:12px;align-items:center;color:#dfe4ff;font-size:12px}.step-num{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:#71f3e319;color:var(--cyan);font:11px 'DM Mono'}
+footer{border-top:1px solid #ffffff12;padding:25px 0;color:#7f89aa;font:10px 'DM Mono';letter-spacing:.7px;display:flex;justify-content:space-between}
+.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,20px);background:#202b49;border:1px solid #71f3e366;border-radius:12px;padding:12px 18px;font-size:12px;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 10px 35px #0008}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){.game-layout{grid-template-columns:1fr}.side-column{display:grid;grid-template-columns:1fr 1fr}.feature-grid{grid-template-columns:1fr}.how-box{grid-template-columns:1fr}.hero{padding-top:65px}h1{letter-spacing:-3px}.nav-right a:not(.pill){display:none}}
+@media(max-width:460px){.wrap{width:min(100% - 26px,1120px)}.game-card{padding:15px}.board{gap:7px}.cell{border-radius:12px}.side-column{grid-template-columns:1fr}.players{gap:7px}.player{padding:10px}.game-controls{flex-wrap:wrap}footer{gap:12px;flex-direction:column;text-align:center}}
+</style>
+</head>
+<body>
+<nav class="wrap">
+  <a class="brand" href="#"><span class="brand-icon">✳</span> mindgrid<span style="color:var(--cyan)">.</span></a>
+  <div class="nav-right"><a href="#game">Play</a><a href="#features">Features</a><a href="#how">How to play</a><span class="pill">GROUP NO. 23</span></div>
+</nav>
+<header class="hero wrap">
+  <div class="eyebrow"><span class="dot"></span> A little game for a big brain</div>
+  <h1>Think. Place.<br><span class="gradient">Outsmart.</span></h1>
+  <p>Three in a row. One clever move at a time. Challenge a friend, sharpen your strategy, and see who owns the grid.</p>
+  <div class="hero-actions"><a class="btn btn-primary" href="#game">Start playing ↘</a><a class="btn btn-ghost" href="#how">Learn the rules</a></div>
+</header>
+<main>
+<section class="game-section wrap" id="game">
+  <div class="section-heading"><div class="kicker">— The arena —</div><h2>Your move, strategist.</h2><p>Two players. One board. No room for a careless move.</p></div>
+  <div class="game-layout">
+    <div class="game-card">
+      <div class="game-top"><span class="game-label">Live match / classic mode</span><span class="round-tag" id="roundTag">ROUND 01</span></div>
+      <div class="players">
+        <div class="player active x" id="playerX"><span class="symbol x">×</span><div><div class="player-name">Player 1</div><div class="player-turn" id="turnX">YOUR TURN</div></div></div>
+        <div class="player o" id="playerO"><span class="symbol o">○</span><div><div class="player-name">Player 2</div><div class="player-turn" id="turnO">WAITING</div></div></div>
+      </div>
+      <div class="board" id="board" aria-label="Tic tac toe board">
+        <button class="cell" data-index="0" aria-label="Position 1"></button><button class="cell" data-index="1" aria-label="Position 2"></button><button class="cell" data-index="2" aria-label="Position 3"></button>
+        <button class="cell" data-index="3" aria-label="Position 4"></button><button class="cell" data-index="4" aria-label="Position 5"></button><button class="cell" data-index="5" aria-label="Position 6"></button>
+        <button class="cell" data-index="6" aria-label="Position 7"></button><button class="cell" data-index="7" aria-label="Position 8"></button><button class="cell" data-index="8" aria-label="Position 9"></button>
+      </div>
+      <div class="status" id="status" aria-live="polite">Player 1, you're up. Make your first move.</div>
+      <div class="game-controls"><button class="btn btn-primary" id="newGame">↻ New round</button><button class="btn btn-ghost" id="undo">↶ Undo move</button></div>
+    </div>
+    <aside class="side-column">
+      <div class="side-card"><div class="side-title">Match scoreboard</div>
+        <div class="score-row"><span class="score-name"><i class="mini-dot cyan"></i> Player 1 · X</span><span class="score-value" id="scoreX">0</span></div>
+        <div class="score-row"><span class="score-name"><i class="mini-dot pink"></i> Player 2 · O</span><span class="score-value" id="scoreO">0</span></div>
+        <div class="score-row"><span class="score-name"><i class="mini-dot gold"></i> Draws</span><span class="score-value" id="scoreDraw">0</span></div>
+        <button class="reset-link" id="resetScores">↺ RESET ALL SCORES</button>
+      </div>
+      <div class="side-card"><div class="side-title">The brainy bit</div><p class="tip"><strong>Quick strategy tip</strong><br>Claim the centre when you can. It gives you the most possible ways to build a winning line. And keep an eye on your opponent's next move.</p></div>
+    </aside>
+  </div>
+</section>
+<section class="features wrap" id="features">
+  <div class="section-heading"><div class="kicker">— Built for friendly rivalry —</div><h2>Simple game. Sharp thinking.</h2><p>Everything you need for a quick head-to-head challenge.</p></div>
+  <div class="feature-grid">
+    <article class="feature-card"><div class="feature-icon">⌘</div><h3>Classic strategy</h3><p>The familiar 3 × 3 grid. Every move matters, every empty square is an opportunity.</p></article>
+    <article class="feature-card"><div class="feature-icon">✦</div><h3>Live score tracking</h3><p>Keep track of wins, losses and draws across as many rounds as you want.</p></article>
+    <article class="feature-card"><div class="feature-icon">↗</div><h3>Play at your pace</h3><p>Undo your last move, start a fresh round, or reset the scoreboard whenever you like.</p></article>
+  </div>
+</section>
+<section class="how wrap" id="how">
+  <div class="section-heading"><div class="kicker">— First time here? —</div><h2>How to play</h2><p>Three tiny rules. Endless rematches.</p></div>
+  <div class="how-box"><div><h3>Make your mark.</h3><p>Players take turns placing their symbol on an empty square. Player 1 is X; Player 2 is O. The first player to connect three symbols wins the round. If all nine squares fill with no winner, it's a draw.</p></div>
+    <div class="steps"><div class="step"><span class="step-num">01</span> Choose any empty square on the board.</div><div class="step"><span class="step-num">02</span> Take turns blocking and building your line.</div><div class="step"><span class="step-num">03</span> Connect three horizontally, vertically or diagonally to win.</div></div>
+  </div>
+</section>
+</main>
+<footer class="wrap"><span>© MINDGRID · TIC-TAC-TOE SIMULATOR</span><span>MADE FOR GROUP NO. 23 · THINK PLAYFULLY</span></footer>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  var combos = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  var board = [null,null,null,null,null,null,null,null,null];
+  var current = "X", history = [], finished = false, round = 1;
+  var scores = {X:0,O:0,draw:0};
+  var cells = document.querySelectorAll(".cell");
+  var statusEl = document.getElementById("status");
+
+  function winningLine(symbol) {
+    for (var c=0; c<combos.length; c++) {
+      var line=combos[c], won=true;
+      for (var j=0; j<line.length; j++) if (board[line[j]] !== symbol) won=false;
+      if (won) return line;
+    }
+    return null;
+  }
+  function updateTurn() {
+    document.getElementById("playerX").classList.toggle("active", current==="X" && !finished);
+    document.getElementById("playerO").classList.toggle("active", current==="O" && !finished);
+    document.getElementById("turnX").textContent = current==="X" && !finished ? "YOUR TURN" : "READY";
+    document.getElementById("turnO").textContent = current==="O" && !finished ? "YOUR TURN" : "READY";
+  }
+  function render() {
+    for (var i=0; i<cells.length; i++) {
+      cells[i].textContent = board[i] === "X" ? "×" : (board[i] === "O" ? "○" : "");
+      cells[i].className = "cell" + (board[i] ? " " + board[i].toLowerCase() : "");
+      cells[i].disabled = !!board[i] || finished;
+    }
+    updateTurn();
+  }
+  function updateScores() {
+    document.getElementById("scoreX").textContent=scores.X;
+    document.getElementById("scoreO").textContent=scores.O;
+    document.getElementById("scoreDraw").textContent=scores.draw;
+  }
+  function showToast(message) {
+    var t=document.getElementById("toast");
+    t.textContent=message; t.classList.add("show");
+    window.setTimeout(function(){t.classList.remove("show");},2100);
+  }
+  function play(index) {
+    if (finished || board[index] !== null) return;
+    history.push({index:index, player:current});
+    board[index]=current;
+    var line=winningLine(current);
+    if (line) {
+      finished=true; scores[current]++;
+      render();
+      for (var k=0;k<line.length;k++) cells[line[k]].classList.add("win");
+      statusEl.innerHTML="<strong>Player "+(current==="X"?"1":"2")+" wins!</strong> Beautifully played.";
+      updateScores(); updateTurn(); showToast("Player "+(current==="X"?"1":"2")+" takes the round!");
+      return;
+    }
+    if (board.every(function(v){return v!==null;})) {
+      finished=true; scores.draw++; render(); statusEl.textContent="It's a draw! Evenly matched.";
+      updateScores(); return;
+    }
+    current=current==="X"?"O":"X";
+    render();
+    statusEl.innerHTML="<strong>Player "+(current==="X"?"1":"2")+"</strong>, you're up. Make your move.";
+  }
+  function newRound() {
+    board=[null,null,null,null,null,null,null,null,null];
+    history=[]; current="X"; finished=false; round++;
+    document.getElementById("roundTag").textContent="ROUND "+("0"+round).slice(-2);
+    statusEl.innerHTML="<strong>Player 1</strong>, you're up. Make your first move.";
+    render();
+  }
+  function undo() {
+    if (!history.length || finished) { showToast(finished ? "Start a new round to keep playing." : "There is no move to undo."); return; }
+    var last=history.pop(); board[last.index]=null; current=last.player;
+    render(); statusEl.innerHTML="<strong>Player "+(current==="X"?"1":"2")+"</strong>, your move again.";
+  }
+
+  // Attach click handlers directly to each square.
+  for (var i=0; i<cells.length; i++) {
+    (function(index){ cells[index].addEventListener("click",function(){play(index);}); })(i);
+  }
+  document.getElementById("newGame").addEventListener("click",newRound);
+  document.getElementById("undo").addEventListener("click",undo);
+  document.getElementById("resetScores").addEventListener("click",function(){
+    scores={X:0,O:0,draw:0}; updateScores(); newRound(); showToast("Scoreboard reset. Fresh start!");
+  });
+  render();
+})();
+</script>
+</body>
+</html>
